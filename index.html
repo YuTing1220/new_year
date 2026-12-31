@@ -352,8 +352,12 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     effects[name].preload='auto';
   });
 
-  effects.greeting=new Audio('assets/audio/新年快樂2.m4a');
-  effects.greeting.preload='auto';
+  function createGreeting(){
+    var audio=new Audio('assets/audio/新年快樂2.m4a');
+    audio.preload='auto';
+    return audio;
+  }
+  effects.greeting=createGreeting();
 
   function playEffect(name, volume){
     if(!soundOn) return;
@@ -379,6 +383,14 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
       bgmGain=AC.createGain();
       bgmGain.gain.value=.5;
       bgmGain.connect(AC.destination);
+
+      // 直接打开本地文件时，浏览器可能会将媒体源节点静音。
+      if(location.protocol!=='file:'){
+        var greetingGain=AC.createGain();
+        greetingGain.gain.value=2.5;
+        AC.createMediaElementSource(effects.greeting).connect(greetingGain);
+        greetingGain.connect(AC.destination);
+      }
     }
     if(AC.state!=='running') AC.resume().catch(updateSoundButton);
     updateSoundButton();
@@ -399,6 +411,8 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     AC.close();
     AC=null;
     Object.values(effects).forEach(function(sound){ sound.pause(); });
+    // 每个媒体元素只能绑定一次，重新开启声音时会创建新的音频上下文。
+    if(location.protocol!=='file:') effects.greeting=createGreeting();
     updateSoundButton();
   };
 
