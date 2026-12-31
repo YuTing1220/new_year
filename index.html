@@ -114,6 +114,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* ===== 场景4 惊喜 ===== */
 #s4{padding:0}
+#finalePhoto{position:absolute;z-index:2;pointer-events:none;opacity:0;transform:translate(-50%,-50%)}
 #fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .fin{position:relative;z-index:2;font-family:var(--serif);font-weight:900;font-size:clamp(34px,4.7vw,66px);line-height:1.5;letter-spacing:.08em;text-indent:.08em;filter:drop-shadow(0 4px 30px rgba(255,60,120,.6)) drop-shadow(0 0 70px rgba(255,140,180,.3));animation:finIn 1.3s cubic-bezier(.2,.9,.2,1) both}
 @keyframes finIn{from{opacity:0;transform:translateY(28px) scale(.94);filter:blur(10px) drop-shadow(0 4px 30px rgba(255,60,120,.6))}to{opacity:1;transform:none;filter:blur(0) drop-shadow(0 4px 30px rgba(255,60,120,.6)) drop-shadow(0 0 70px rgba(255,140,180,.3))}}
@@ -279,6 +280,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     <!-- ===== 场景4 惊喜 ===== -->
   <section class="scene" id="s4">
     <canvas id="fx"></canvas>
+    <img id="finalePhoto" src="assets/img/cat1.png" alt="" fetchpriority="high">
     <div id="danmaku"></div>
     <div class="fin"><span class="grad" id="fintext">那就一起跨年吧 ♡</span><span class="yr">2026 → 2027 · 有你才完整</span></div>
     <div class="s4tip">愿新的一年，喜欢的人都在身边</div>
@@ -740,6 +742,8 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
   /* =====================================================
      场景4：升腾火箭 + 爱心形烟花 + 金色碎钻 + 飘浮小爱心
      ===================================================== */
+  var finalePhoto=document.getElementById('finalePhoto');
+  var photoStart=22, photoFade=30, photoHold=120;
   var parts=[], rockets=[], faceParts=[], faceData=null, faceC=null, faceT=0, faceRel=false;
   var fxOn=false, fxLast=0, spawnAt=0, pat=0, fxIdle=true;
   var fxT1=0, fxT2=0, finaleTimer=0, restartTimer=0;
@@ -767,6 +771,7 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
   }
 
   function startFx(){
+    finalePhoto.style.opacity=0;
     clearTimeout(fxT1); clearTimeout(fxT2); clearTimeout(finaleTimer); clearTimeout(restartTimer);
     parts=[]; rockets=[]; faceParts=[]; faceC=null; faceT=0; faceRel=false;
     fxOn=true; fxIdle=false; spawnAt=0; pat=0;
@@ -798,6 +803,10 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
     var th=Math.min(H*0.68, W*0.74/FACE_ASPECT, 600);
 
     var tw=th*FACE_ASPECT;
+    finalePhoto.style.left=cx+'px';
+    finalePhoto.style.top=cy+'px';
+    finalePhoto.style.width=tw+'px';
+    finalePhoto.style.height=th+'px';
     faceC={x:cx, y:cy, w:tw, h:th};
     faceT=0;
     faceRel=false;
@@ -1003,8 +1012,14 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
     if(faceParts.length && faceC){
       if(faceT>16) document.getElementById('fwBless').classList.add('on');
       faceT+=dt;
-      // 停留约 2 秒后炸开：全员朝四周飞散并快速熄灭
-      if(!faceRel && faceT>=126){
+      // 粒子聚拢后渐显原图，完整停留两秒，再随烟花散开。
+      var releaseAt=photoStart+photoFade+photoHold;
+      var photoOpacity=0;
+      if(finalePhoto.naturalWidth){
+        photoOpacity=Math.max(0,Math.min(1,(faceT-photoStart)/photoFade,(releaseAt+photoFade-faceT)/photoFade));
+      }
+      finalePhoto.style.opacity=photoOpacity;
+      if(!faceRel && faceT>=releaseAt){
         faceRel=true;
         document.getElementById('fwBless').classList.remove('on');
         for(var ri=0;ri<faceParts.length;ri++){
@@ -1019,7 +1034,7 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
         }
       }
       var gf=Math.min(1,faceT/26);
-      if(faceT>126) gf*=Math.max(0,1-(faceT-126)/24);
+      if(faceT>releaseAt) gf*=Math.max(0,1-(faceT-releaseAt)/24);
       if(gf>0.004){
         xc.globalCompositeOperation='lighter';
         xc.save();
@@ -1061,7 +1076,7 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
         }
         f.tw+=f.ts*dt;
         var twk=0.80+0.20*Math.sin(f.tw);
-        xc.globalAlpha=Math.max(0,Math.min(1,f.life))*twk;
+        xc.globalAlpha=Math.max(0,Math.min(1,f.life))*twk*(1-photoOpacity);
         xc.fillStyle=f.col;
         xc.beginPath();
         xc.arc(f.x, f.y, f.r*(0.82+0.24*Math.sin(f.tw*0.7+1.3)), 0, 6.283);
@@ -1069,6 +1084,7 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
       }
       xc.globalCompositeOperation='lighter';
     }else if(faceC && !faceParts.length){
+      finalePhoto.style.opacity=0;
       faceC=null; faceT=0; faceRel=false;
       document.getElementById('s4').classList.remove('fx-dim');
       document.getElementById('fwBless').classList.remove('on');
