@@ -352,6 +352,9 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     effects[name].preload='auto';
   });
 
+  effects.greeting=new Audio('assets/audio/新年快樂2.m4a');
+  effects.greeting.preload='auto';
+
   function playEffect(name, volume){
     if(!soundOn) return;
     var sound=effects[name];
@@ -847,7 +850,8 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
   }
   function finaleBurst(cx,cy){
     playEffect('boom3',.65);
-    playEffect('laugh',.4);
+    if(nwMode) playEffect('laugh',.4);
+    else playEffect('greeting',1);
     var pts=getFacePts();
     var th=Math.min(H*0.68, W*0.74/FACE_ASPECT, 600);
 
@@ -1198,6 +1202,8 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
   }
   function setNwMode(on, silent){
     nwMode=!!on;
+    if(nwMode) effects.greeting.pause();
+    else effects.laugh.pause();
     phone.classList.toggle('nw-on', nwMode);
     var btn=document.getElementById('nwToggle');
     btn.classList.toggle('nw-on', nwMode);
