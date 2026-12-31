@@ -550,10 +550,17 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     bx.fillStyle=rg; bx.fillRect(x-r,y-r,r*2,r*2);
   }
 
-  var t=0;
-  function drawBg(){
+  var t=0, bgLast=0;
+  function drawBg(now){
     requestAnimationFrame(drawBg);
-    t++;
+    if(!now) now=performance.now();
+    // 手机烟花页的背景约每秒刷新 30 次，烟花仍按屏幕刷新率绘制。
+    var slowBg=curScene==='s4' && W<=720;
+    var elapsed=now-bgLast;
+    if(slowBg && elapsed<30) return;
+    bgLast=now;
+    var step=slowBg?Math.min(3,elapsed/16.667):1;
+    t+=step;
     var g=bx.createLinearGradient(0,0,W,H);
     g.addColorStop(0,'#0a0314'); g.addColorStop(.36,'#200930'); g.addColorStop(.70,'#4a1140'); g.addColorStop(1,'#7c1e4d');
     bx.globalCompositeOperation='source-over';
@@ -584,12 +591,12 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     bx.globalAlpha=1;
 
     // 流星
-    if(shooters.length<2 && Math.random()<0.006){
+    if(shooters.length<2 && Math.random()<0.006*step){
       shooters.push({x:W*(0.12+Math.random()*0.76), y:H*(0.04+Math.random()*0.3), vx:-(6+Math.random()*4), vy:2.4+Math.random()*1.6, life:1});
     }
     for(var k=shooters.length-1;k>=0;k--){
       var sh=shooters[k];
-      sh.x+=sh.vx; sh.y+=sh.vy; sh.life-=0.016;
+      sh.x+=sh.vx*step; sh.y+=sh.vy*step; sh.life-=0.016*step;
       if(sh.life<=0){ shooters.splice(k,1); continue; }
       var tx=sh.x-sh.vx*7, ty=sh.y-sh.vy*7;
       var lg=bx.createLinearGradient(sh.x,sh.y,tx,ty);
@@ -603,7 +610,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     bx.globalCompositeOperation='lighter';
     for(var m=0;m<motes.length;m++){
       var mo=motes[m];
-      mo.y-=mo.v; mo.x+=mo.dx+Math.sin(t*0.008+mo.ph)*0.12; mo.ph+=0.01;
+      mo.y-=mo.v*step; mo.x+=(mo.dx+Math.sin(t*0.008+mo.ph)*0.12)*step; mo.ph+=0.01*step;
       if(mo.y<-mo.r-10){ mo.y=H+mo.r+10; mo.x=Math.random()*W; }
       if(mo.x<-mo.r-10) mo.x=W+mo.r;
       if(mo.x>W+mo.r+10) mo.x=-mo.r;
@@ -616,7 +623,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     // 漂浮小爱心
     for(var h=0;h<hearts.length;h++){
       var he=hearts[h];
-      he.y-=he.v; he.ph+=0.012;
+      he.y-=he.v*step; he.ph+=0.012*step;
       if(he.y<-24){ he.y=H+20; he.x=Math.random()*W; }
       var hx=he.x+Math.sin(he.ph)*10;
       var ha=he.a*(0.72+0.28*Math.sin(he.ph*1.7));
@@ -649,8 +656,8 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
       while(hfFl.length<hfN) hfFl.push(newHf(true));
       for(var zf=0;zf<hfFl.length;zf++){
         var hq=hfFl[zf];
-        hq.y-=hq.v; hq.ph+=0.012; hq.rot+=hq.vr+Math.sin(hq.ph*0.5)*0.003;
-        hq.x+=hq.drift+Math.sin(hq.ph*0.8)*0.32;
+        hq.y-=hq.v*step; hq.ph+=0.012*step; hq.rot+=(hq.vr+Math.sin(hq.ph*0.5)*0.003)*step;
+        hq.x+=(hq.drift+Math.sin(hq.ph*0.8)*0.32)*step;
         if(hq.x<-100) hq.x=W+80; else if(hq.x>W+100) hq.x=-80;
         if(hq.y<-hq.s*0.8){ hfFl[zf]=newHf(false); continue; }
         var hr=NW_HF[hq.f];
@@ -666,7 +673,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     bx.globalAlpha=1;
 
     // 奶蛙抽象模式：缓缓上浮的奶蛙
-    if(nwMode && nwFl.length<16 && Math.random()<0.04){
+    if(nwMode && nwFl.length<16 && Math.random()<0.04*step){
       var nsc=Math.max(.7,Math.min(1.5,Math.min(W,H)/900));
       nwFl.push({
         x:W*(0.05+Math.random()*0.9), y:H+70,
@@ -678,7 +685,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     }
     for(var q=nwFl.length-1;q>=0;q--){
       var nf=nwFl[q];
-      nf.y-=nf.v; nf.ph+=0.02;
+      nf.y-=nf.v*step; nf.ph+=0.02*step;
       if(nf.y<-nf.s*1.9){ nwFl.splice(q,1); continue; }
       bx.save();
       bx.globalAlpha=nf.a*(0.75+0.25*Math.sin(nf.ph));
@@ -923,7 +930,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
         tx:cx+q.u*tw, ty:cy+q.v*th, col:q.c,
         r:baseR*(0.78+Math.random()*0.5),
         delay:2+Math.random()*8,
-        age:0, hold:0, life:1, dec:0,
+        age:0, life:1, dec:0,
         tw:Math.random()*6.283, ts:0.12+Math.random()*0.22
       });
     }
@@ -1086,7 +1093,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     }
     // 终章：粒子汇聚成猫咪或奶蛙头像
     if(faceParts.length && faceC){
-      if(faceT>16) document.getElementById('fwBless').classList.add('on');
+      if(faceT<=16 && faceT+dt>16) document.getElementById('fwBless').classList.add('on');
       faceT+=dt;
       // 猫咪渐显原图，奶蛙保留原版粒子效果。
       var releaseAt=faceC.showPhoto ? photoStart+photoFade+photoHold : 126;
@@ -1127,36 +1134,36 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
         xc.restore();
       }
       xc.globalCompositeOperation='source-over';
-      for(var fi=faceParts.length-1; fi>=0; fi--){
-        var f=faceParts[fi];
-        f.age+=dt;
-        if(faceRel){
-          // 四散阶段：向外飞散、迅速变淡
-          f.x+=f.vx*dt; f.y+=f.vy*dt;
-          var rd=Math.pow(0.968,dt);
-          f.vx*=rd; f.vy*=rd;
-          f.vy+=0.015*dt;
-          f.life-=f.dec*dt;
-          if(f.life<=0){ faceParts.splice(fi,1); continue; }
-        }else if(f.age<f.delay){
-          f.x+=f.vx*dt; f.y+=f.vy*dt;
-          var fd=Math.pow(0.925,dt);
-          f.vx*=fd; f.vy*=fd;
-          f.vy+=0.03*dt;
-        }else{
-          f.hold+=dt;
-          var pull=1-Math.pow(0.76,dt);
-          var tx2=f.tx+Math.sin(f.age*0.085+f.tw)*1.1;
-          var ty2=f.ty+Math.cos(f.age*0.07+f.tw)*1.1;
-          f.x+=(tx2-f.x)*pull; f.y+=(ty2-f.y)*pull;
+      // 原图完全显示时，保留粒子位置，等散开时再恢复绘制。
+      if(photoOpacity<1){
+        var rd=Math.pow(0.968,dt), fd=Math.pow(0.925,dt), pull=1-Math.pow(0.76,dt);
+        for(var fi=faceParts.length-1; fi>=0; fi--){
+          var f=faceParts[fi];
+          f.age+=dt;
+          if(faceRel){
+            // 四散阶段：向外飞散、迅速变淡
+            f.x+=f.vx*dt; f.y+=f.vy*dt;
+            f.vx*=rd; f.vy*=rd;
+            f.vy+=0.015*dt;
+            f.life-=f.dec*dt;
+            if(f.life<=0){ faceParts.splice(fi,1); continue; }
+          }else if(f.age<f.delay){
+            f.x+=f.vx*dt; f.y+=f.vy*dt;
+            f.vx*=fd; f.vy*=fd;
+            f.vy+=0.03*dt;
+          }else{
+            var tx2=f.tx+Math.sin(f.age*0.085+f.tw)*1.1;
+            var ty2=f.ty+Math.cos(f.age*0.07+f.tw)*1.1;
+            f.x+=(tx2-f.x)*pull; f.y+=(ty2-f.y)*pull;
+          }
+          f.tw+=f.ts*dt;
+          var twk=0.80+0.20*Math.sin(f.tw);
+          xc.globalAlpha=Math.max(0,Math.min(1,f.life))*twk*(1-photoOpacity);
+          xc.fillStyle=f.col;
+          xc.beginPath();
+          xc.arc(f.x, f.y, f.r*(0.82+0.24*Math.sin(f.tw*0.7+1.3)), 0, 6.283);
+          xc.fill();
         }
-        f.tw+=f.ts*dt;
-        var twk=0.80+0.20*Math.sin(f.tw);
-        xc.globalAlpha=Math.max(0,Math.min(1,f.life))*twk*(1-photoOpacity);
-        xc.fillStyle=f.col;
-        xc.beginPath();
-        xc.arc(f.x, f.y, f.r*(0.82+0.24*Math.sin(f.tw*0.7+1.3)), 0, 6.283);
-        xc.fill();
       }
       xc.globalCompositeOperation='lighter';
     }else if(faceC && !faceParts.length){
