@@ -51,13 +51,20 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .heartwrap::after{animation-delay:1.7s}
 @keyframes ripple{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.42);opacity:0}}
 .bigheart{position:relative;width:100%;height:100%;display:grid;place-items:center;animation:cuddle 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 26px rgba(255,80,140,.5)) drop-shadow(0 0 46px rgba(255,120,170,.42))}
-/* 奶家族谱捧爱心全员：在背景里随机漂浮（画在 #bg 画布上，不占布局）；另有两组分别站在猫咪的左右两侧 */
+/* 奶家族谱捧爱心全员：在背景里随机漂浮（画在 #bg 画布上，不占布局） */
 .bigheart img{
   width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;
   animation:nwBreath 2.8s ease-in-out infinite;
   mask-image:radial-gradient(ellipse 50% 50% at center, #000 65%, rgba(0,0,0,.72) 82%, transparent 100%);
 }
-.hero-flank{position:absolute;top:37%;width:clamp(104px,10.5vw,156px);height:auto;display:block;z-index:2;pointer-events:none;user-select:none;filter:drop-shadow(0 10px 20px rgba(40,6,30,.5)) drop-shadow(0 0 18px rgba(255,120,170,.26))}
+.hero-flank{position:absolute;top:50%;width:clamp(104px,10.5vw,156px);height:auto;display:block;z-index:2;pointer-events:none;user-select:none;filter:drop-shadow(0 10px 20px rgba(40,6,30,.5)) drop-shadow(0 0 18px rgba(255,120,170,.26))}
+.hero-flank.l{
+  mask-image:radial-gradient(ellipse 53% 48% at 50% 50%, #000 64%, rgba(0,0,0,.75) 80%, transparent 100%);
+}
+.hero-flank.r{
+  width:clamp(74px,7.4vw,110px);
+  mask-image:radial-gradient(ellipse 49% 54% at 50% 45%, #000 67%, rgba(0,0,0,.68) 84%, transparent 100%);
+}
 .hero-flank.l{right:calc(100% + clamp(-4px,.7vw,14px));animation:flankL 4.8s ease-in-out infinite}
 .hero-flank.r{left:calc(100% + clamp(-4px,.7vw,14px));animation:flankR 4.8s ease-in-out infinite}
 @keyframes flankL{0%,100%{transform:translateY(-50%) rotate(-2deg)}50%{transform:translateY(calc(-50% - 7px)) rotate(-.6deg)}}
@@ -214,7 +221,8 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .core{width:112px;height:112px}
   #hearts{width:94vw;height:56vh}
   .btn{padding:14px 50px}
-  .hero-flank{width:86px;top:35%}
+  .hero-flank{width:min(25vw,104px)}
+  .hero-flank.r{width:min(18vw,74px)}
   .hero-flank.l{right:calc(100% - 4px)}
   .hero-flank.r{left:calc(100% - 4px)}
 }
@@ -250,8 +258,8 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
   <section class="scene on" id="s1">
     <div class="orn">2026 → 2027</div>
     <div class="heartwrap">
-      <img class="hero-flank l" src="assets/hero_left.png" alt="奶家族谱左队">
-      <img class="hero-flank r" src="assets/hero_right.png" alt="奶家族谱右队">
+      <img class="hero-flank l" src="assets/img/bird.png" alt="两只小鸟">
+      <img class="hero-flank r" src="assets/img/cat4.png" alt="灰白猫咪">
       <div class="bigheart"><img src="assets/img/cat2.PNG" alt="戴红帽的猫咪"></div>
     </div>
     <h1 class="q1 grad">大莉！<br>一起跨年吗？</h1>
