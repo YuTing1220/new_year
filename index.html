@@ -35,6 +35,8 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
   width:clamp(188px,26vw,300px);height:auto;display:block;
   filter:drop-shadow(0 20px 36px rgba(8,2,14,.62)) drop-shadow(0 0 28px rgba(255,120,165,.34));
   animation:sadBob 2.6s ease-in-out infinite;
+}
+.sad-in img,.nw-tease img{
   mask-image:radial-gradient(ellipse 47% 46% at 53% 54%, #000 64%, rgba(0,0,0,.7) 82%, transparent 100%);
 }
 .sad-tx{font-family:var(--serif);font-size:clamp(13px,1.2vw,17px);letter-spacing:.14em;color:#ffe2ed;text-shadow:0 2px 14px rgba(16,3,26,.85);white-space:nowrap;padding:7px 20px;border-radius:999px;background:rgba(14,4,22,.62);border:1px solid rgba(255,205,228,.24);box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -205,6 +207,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* ===== 小屏微调 ===== */
 @media (max-width:720px){
+  #s1:has(.nw-tease.on) ~ .nw-pendant{opacity:0;pointer-events:none}
   .scene{padding:6% 5%}
   .hb{width:clamp(78px,23vw,108px);height:clamp(78px,23vw,108px)}
   .hb .lb{font-size:clamp(11px,3.2vw,14px)}
@@ -257,7 +260,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     <button class="btn" id="yes" type="button">同 意</button>
     <button class="no" id="no" type="button">再想想</button>
     <div class="nw-tease" id="nwTease">
-      <img src="assets/nw_full.png" alt="奶蛙">
+      <img src="assets/img/cat3.png" alt="馒头">
       <span class="tx" id="nwTeaseTx">再想就过分了嗷！</span>
     </div>
   </section>
@@ -696,7 +699,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     no.textContent=noTexts[noIdx];
     noMoves++;
     if(nwMode){ showTease(NW_TEASE[noMoves%NW_TEASE.length]); }
-    else if(noMoves%3===0){ showTease('奶蛙都看不下去了：快同意！'); }
+    else if(noMoves%3===0){ showTease('馒头都看不下去了：快同意！'); }
   }
   var sadShown=false, sadTimer=0;
   function showSadNw(){
