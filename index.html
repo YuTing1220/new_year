@@ -243,7 +243,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
       <img class="hero-flank r" src="assets/hero_right.png" alt="奶家族谱右队">
       <div class="bigheart"><img src="assets/naiwa_heart.png" alt="奶蛙捧爱心"></div>
     </div>
-    <h1 class="q1 grad">大莉，你愿意和我<br>一起跨年吗？</h1>
+    <h1 class="q1 grad">大莉！一起跨年吗？</h1>
     <p class="sub">愿来年的故事，依旧有你的身影</p>
     <div class="count" id="countdown"></div>
     <button class="btn" id="yes" type="button">同 意</button>
@@ -257,7 +257,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
   <!-- ===== 场景2 ===== -->
   <section class="scene" id="s2">
     <div class="q2 grad">你要以什么身份<br>陪我一起跨年</div>
-    <div class="s2tip">选一个属于你的位置 ♡</div>
+    <div class="s2tip">选一个属于你的位置</div>
     <div id="hearts"></div>
   </section>
 
@@ -1157,7 +1157,7 @@ var FACE_PTS="224,6,4;237,6,4;224,17,9;237,17,18;250,17,9;212,28,17;224,28,29;23
     btn.classList.toggle('nw-on', nwMode);
     btn.textContent = nwMode ? '抽象模式：开' : '抽象模式：关';
     document.getElementById('nwTag').textContent = nwMode ? '抽象奶蛙 · 已上身' : '抽象奶蛙 · 点我';
-    document.querySelector('.s2tip').textContent = nwMode ? '选一个属于你的位置 ♡（奶蛙：选我）' : '选一个属于你的位置 ♡';
+    document.querySelector('.s2tip').textContent = nwMode ? '选一个属于你的位置（奶蛙：选我）' : '选一个属于你的位置';
     document.querySelector('.s4tip').textContent = nwMode ? '愿新的一年，奶蛙和喜欢的人都在身边' : '愿新的一年，喜欢的人都在身边';
     if(!nwMode){
       var pen=document.getElementById('nwPendant');
