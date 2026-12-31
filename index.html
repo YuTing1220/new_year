@@ -731,18 +731,19 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
      身份爱心（含隐藏款：奶蛙）
      ===================================================== */
   var opts=[
-    {t:'朋友',      x:22, y:24, g:'gA'},
-    {t:'闺蜜',      x:50, y:15, g:'gB'},
+    {t:'闺蜜',      x:22, y:24, g:'gB'},
+    {t:'朋友',      x:50, y:15, g:'gA'},
     {t:'兄弟',      x:78, y:24, g:'gC'},
-    {t:'加入 crush', x:22, y:78, g:'gD'},
-    {t:'女朋友',    x:50, y:87, g:'gB'},
-    {t:'男朋友',    x:78, y:78, g:'gF'},
-    {t:'奶蛙',      x:50, y:50, g:'gN', secret:true}
+    {t:'加入 crush', x:22, y:78, g:'gD', hidden:true},
+    {t:'女朋友',    x:50, y:87, g:'gB', hidden:true},
+    {t:'男朋友',    x:78, y:78, g:'gF', hidden:true},
+    {t:'奶蛙',      x:50, y:50, g:'gN', secret:true, hidden:true}
   ];
   var box=document.getElementById('hearts');
   opts.forEach(function(o){
     var b=document.createElement('button');
     b.type='button';
+    b.hidden=!!o.hidden;
     b.className='hb'+(o.secret?' secret':'');
     b.style.left=o.x+'%'; b.style.top=o.y+'%';
     b.innerHTML=(o.secret?'<span class="secret-tag">2027 · 隐藏款</span>':'')+'<span class="ic"><span class="in"><svg viewBox="0 0 32 29.6"><path fill="url(#'+o.g+')" d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2C22.1,20.3,32,17.8,32,8.4C32,3.8,28.2,0,23.6,0z"/></svg><span class="lb">'+o.t+'</span></span></span>';
