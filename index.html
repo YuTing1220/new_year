@@ -146,7 +146,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 @keyframes finIn{from{opacity:0;transform:translateY(28px) scale(.94);filter:blur(10px) drop-shadow(0 4px 30px rgba(255,60,120,.6))}to{opacity:1;transform:none;filter:blur(0) drop-shadow(0 4px 30px rgba(255,60,120,.6)) drop-shadow(0 0 70px rgba(255,140,180,.3))}}
 #fintext{font-size:min(1em,7.5vw);white-space:nowrap}
 .fin .yr{display:block;font-weight:600;font-size:.32em;letter-spacing:.42em;text-indent:.42em;margin-top:16px;color:var(--gold);filter:none}
-.s4tip{position:relative;z-index:2;margin-top:clamp(24px,4vh,42px);font-family:var(--serif);font-size:clamp(12px,1.1vw,16px);letter-spacing:.3em;text-indent:.3em;color:rgba(255,236,243,.86)}
+.s4tip{position:relative;z-index:2;margin-top:clamp(24px,4vh,42px);font-family:var(--serif);font-size:clamp(12px,1.1vw,16px);letter-spacing:clamp(.08em,calc(4vw - 1em),.3em);text-indent:.08em;color:rgba(255,236,243,.86)}
 .ghost{position:relative;z-index:2;margin-top:clamp(20px,3vh,32px);padding:10px 30px;border-radius:999px;border:1px solid rgba(255,217,168,.45);background:rgba(255,217,168,.06);color:var(--gold);font-family:var(--serif);font-size:clamp(12px,1vw,14px);letter-spacing:.24em;text-indent:.24em;cursor:pointer;backdrop-filter:blur(4px);transition:background .2s,transform .2s}
 .ghost:hover{background:rgba(255,217,168,.16);transform:translateY(-1px)}
 .ghost:active{transform:scale(.96)}
@@ -312,7 +312,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     <img id="finalePhoto" src="assets/img/cat1.png" alt="" fetchpriority="high">
     <div id="danmaku"></div>
     <div class="fin"><span class="grad" id="fintext">那就一起跨年吧 ♡</span><span class="yr">2026 → 2027 · 有你才完整</span></div>
-    <div class="s4tip">愿新的一年，喜欢的人都在身边</div>
+    <div class="s4tip">愿新的一年，我们各自精彩，也不缺席彼此的故事</div>
     <div class="s4btns">
       <button class="ghost" id="again" type="button">再看一次烟花</button>
       <button class="ghost" id="nwToggle" type="button">抽象模式：关</button>
@@ -1233,7 +1233,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     btn.textContent = nwMode ? '抽象模式：开' : '抽象模式：关';
     document.getElementById('nwTag').textContent = nwMode ? '抽象奶蛙 · 已上身' : '抽象奶蛙 · 点我';
     document.querySelector('.s2tip').textContent = nwMode ? '选一个属于你的位置（奶蛙：选我）' : '选一个属于你的位置';
-    document.querySelector('.s4tip').textContent = nwMode ? '愿新的一年，奶蛙和喜欢的人都在身边' : '愿新的一年，喜欢的人都在身边';
+    document.querySelector('.s4tip').textContent = nwMode ? '愿新的一年，奶蛙和喜欢的人都在身边' : '愿新的一年，我们各自精彩，也不缺席彼此的故事';
     if(!nwMode){
       nwFl.length=0;
       chaosBox().replaceChildren();
