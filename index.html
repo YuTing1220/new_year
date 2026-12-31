@@ -259,7 +259,7 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="phone">
   <canvas id="bg"></canvas>
   <div class="vignette"></div>
-  <button class="ghost" id="soundToggle" type="button" aria-pressed="true">声音：开</button>
+  <button class="ghost" id="soundToggle" type="button" aria-pressed="false">开启声音</button>
 
   <!-- ===== 场景1 ===== -->
   <section class="scene on" id="s1">
@@ -360,46 +360,54 @@ canvas#bg{position:absolute;inset:0;width:100%;height:100%;display:block}
     sound.play().catch(function(){});
   }
 
+  function updateSoundButton(){
+    var playing=soundOn && AC && AC.state==='running';
+    soundButton.setAttribute('aria-pressed',String(!!playing));
+    soundButton.textContent=playing?'声音：开':soundOn?'开启声音':'声音：关';
+  }
+
   function startMusic(){
     if(!soundOn) return;
     var Context=window.AudioContext||window.webkitAudioContext;
     if(!Context) return;
     if(!AC){
       AC=new Context();
+      AC.addEventListener('statechange',updateSoundButton);
       bgmGain=AC.createGain();
       bgmGain.gain.value=.5;
       bgmGain.connect(AC.destination);
     }
-    if(AC.state==='suspended') AC.resume().catch(function(){});
+    if(AC.state!=='running') AC.resume().catch(updateSoundButton);
+    updateSoundButton();
     if(bgmTimer) return;
     bgmNext=AC.currentTime+.08;
     bgmTimer=setInterval(bgmTick,120);
   }
 
   soundButton.onclick=function(){
-    soundOn=!soundOn;
-    soundButton.setAttribute('aria-pressed',String(soundOn));
-    soundButton.textContent=soundOn?'声音：开':'声音：关';
-    if(soundOn){
+    if(!soundOn || !AC || AC.state!=='running'){
+      soundOn=true;
       startMusic();
-    }else{
-      clearInterval(bgmTimer);
-      bgmTimer=null;
-      if(AC){
-        AC.close();
-        AC=null;
-      }
-      Object.values(effects).forEach(function(sound){ sound.pause(); });
+      return;
     }
+    soundOn=false;
+    clearInterval(bgmTimer);
+    bgmTimer=null;
+    AC.close();
+    AC=null;
+    Object.values(effects).forEach(function(sound){ sound.pause(); });
+    updateSoundButton();
   };
-  function onFirstInteraction(event){
-    if(event.target===soundButton) return;
+
+  // 触屏浏览器在手指松开时才允许播放，未启动成功时保留后续重试。
+  function unlockMusic(event){
+    if(soundButton.contains(event.target) || !soundOn || (AC && AC.state==='running')) return;
+    if(event.type==='pointerdown' && event.pointerType!=='mouse') return;
     startMusic();
-    document.removeEventListener('pointerdown',onFirstInteraction,true);
-    document.removeEventListener('click',onFirstInteraction,true);
   }
-  document.addEventListener('pointerdown',onFirstInteraction,true);
-  document.addEventListener('click',onFirstInteraction,true);
+  ['pointerdown','pointerup','touchend','click','keydown'].forEach(function(type){
+    document.addEventListener(type,unlockMusic,true);
+  });
 
   var BGM_MEL=[76,79,84,79,81,79,76,74, 76,79,81,84,86,84,81,79, 77,81,84,81,79,76,74,76, 72,76,79,84,81,79,76,0];
   var BGM_PADS=[[48,55,64,72],[45,52,60,67],[41,48,57,65],[43,50,59,67]];
